@@ -19,6 +19,7 @@ const MIGRATIONS: &[&str] = &[
     // 0003 / 0004 are reserved for parallel branches; keep this list in file-name order.
     include_str!("../migrations/0005_fees.sql"),
     include_str!("../migrations/0006_academics_extra.sql"),
+    include_str!("../migrations/0007_syllabus_pdfs.sql"),
 ];
 
 /// Schema version this build writes (`PRAGMA user_version`).
@@ -56,6 +57,7 @@ const WIPE_ORDER: &[&str] = &[
     "attendance_summary",
     "enrollments",
     "files",
+    "syllabus_pdfs",
     "period_times",
     "faculty",
     "courses",

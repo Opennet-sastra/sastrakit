@@ -1,5 +1,5 @@
 use crate::{
-    auth, engine,
+    attachment, auth, engine,
     engine::PageState,
     http::{ReqwestClient, Transport, HOSTEL_ATTENDANCE_DATA_PATH},
     modules::{
@@ -213,6 +213,22 @@ impl PortalClient {
             .await
     }
 
+    /// Download a syllabus attachment (`attachment/<id>` or the `../attachment/<id>` form the
+    /// course tables link to). Read-only GET through the same safety layer as every page
+    /// (host pin, denylist, pacing, retries). Only a real PDF is returned: a dead session is
+    /// [`Error::SessionExpired`], an HTML answer is [`Error::LayoutChanged`], and a path that
+    /// is not an attachment path is [`Error::Configuration`].
+    pub async fn download_attachment(
+        &self,
+        session: &Session,
+        link: &str,
+    ) -> Result<attachment::Attachment> {
+        let (path, id) = attachment::normalize_path(link)?;
+        let mut working = session.clone();
+        let response = self.transport.get(&path, &mut working).await?;
+        attachment::validate(&path, &id, &response)
+    }
+
     /// GET `path` and return the raw response with its [`PageState`], without parsing. For
     /// capture tools. The denylist and logout guard still apply (as `Err(Configuration)`);
     /// transport-level failures (network, 401/403, 429, 5xx) are the `Err` too.
@@ -389,6 +405,40 @@ mod tests {
             r.unwrap().error(),
             Some(Error::AccessDenied { .. })
         ));
+    }
+
+    #[tokio::test]
+    async fn download_attachment_gets_the_normalized_path_and_returns_the_pdf() {
+        let fake = Fake::new(vec![ok(200, "%PDF-1.4 body")]);
+        let client = PortalClient::with_http(fake.clone(), fast());
+        let a = client
+            .download_attachment(&session(), "../attachment/77")
+            .await
+            .unwrap();
+        assert_eq!(
+            (a.id.as_str(), a.content.as_slice()),
+            ("77", &b"%PDF-1.4 body"[..])
+        );
+        assert_eq!(
+            fake.seen(),
+            ["https://webstream.sastra.edu/sastrapwi/attachment/77"]
+        );
+    }
+
+    #[tokio::test]
+    async fn download_attachment_refuses_other_paths_without_a_request() {
+        let fake = Fake::new(vec![]);
+        let client = PortalClient::with_http(fake.clone(), fast());
+        let e = client
+            .download_attachment(&session(), "academy/Feedue.jsp")
+            .await
+            .unwrap_err();
+        assert!(matches!(e, Error::Configuration(_)));
+        assert_eq!(fake.seen().len(), 0);
+        let expired = PortalClient::with_http(Fake::new(vec![ok(404, "")]), fast())
+            .download_attachment(&session(), "attachment/1")
+            .await;
+        assert_eq!(expired.unwrap_err(), Error::SessionExpired);
     }
 
     struct NoSolve;

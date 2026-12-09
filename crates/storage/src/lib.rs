@@ -36,6 +36,7 @@ mod read;
 mod records;
 mod resource;
 mod store;
+mod syllabus;
 mod user;
 mod util;
 mod vault;
@@ -48,6 +49,7 @@ pub use resource::{
     ChangeEvent, ChangeKind, ChangeSet, Freshness, Resource, SyncFailure, SyncStatus,
 };
 pub use store::{Store, SCHEMA_VERSION};
+pub use syllabus::{SyllabusChange, SyllabusMeta, SyllabusPdfRecord, SyllabusPdfView};
 pub use user::{AttendanceOverride, GradeScenario, NewAttendanceOverride, ScenarioItem};
 pub use util::{base_code, content_hash};
 pub use vault::{CredentialKind, Sealed, Vault, VaultError};

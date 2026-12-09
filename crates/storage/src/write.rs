@@ -144,16 +144,26 @@ fn ensure_course(
     title: Option<&str>,
     credits: Option<u32>,
     category: Option<&str>,
+    syllabus_url: Option<&str>,
 ) -> Result<i64> {
     Ok(conn.query_row(
-        "INSERT INTO courses (code, base_code, title, credits, category) VALUES (?1, ?2, ?3, ?4, ?5)
+        "INSERT INTO courses (code, base_code, title, credits, category, syllabus_url)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6)
          ON CONFLICT (code) DO UPDATE SET
              title    = coalesce(excluded.title, title),
              credits  = coalesce(excluded.credits, credits),
              category = coalesce(excluded.category, category),
+             syllabus_url = coalesce(excluded.syllabus_url, syllabus_url),
              updated_at = unixepoch()
          RETURNING id",
-        params![code, base_code(code), title, credits, category],
+        params![
+            code,
+            base_code(code),
+            title,
+            credits,
+            category,
+            syllabus_url
+        ],
         |r| r.get(0),
     )?)
 }
@@ -230,7 +240,7 @@ fn enroll(
     code: &str,
     title: Option<&String>,
 ) -> Result<i64> {
-    let course = ensure_course(conn, code, title.map(String::as_str), None, None)?;
+    let course = ensure_course(conn, code, title.map(String::as_str), None, None, None)?;
     ensure_enrollment(conn, student, course, semester)
 }
 
@@ -707,7 +717,7 @@ impl Row for CourseRow {
         query_vec(
             conn,
             "SELECT c.code, c.title, c.credits, c.category, e.section, f.name, f.staff_code,
-                    e.gcr_code
+                    e.gcr_code, c.syllabus_url
              FROM enrollments e JOIN courses c ON c.id = e.course_id
              LEFT JOIN faculty f ON f.id = e.faculty_id
              WHERE e.student_id = ?1 AND e.semester_no IS ?2 AND e.registered = 1 ORDER BY e.id",
@@ -766,6 +776,7 @@ impl Row for AttendanceSummaryRow {
     }
     fn load(conn: &Connection, s: &Scope) -> Result<Vec<Self>> {
         query_vec(
+                    syllabus_url: r.get(8)?,
             conn,
             "SELECT c.code, c.title, a.total_hours, a.present_hours, a.absent_hours, a.portal_percentage
              FROM attendance_summary a JOIN enrollments e ON e.id = a.enrollment_id
@@ -784,6 +795,7 @@ impl Row for AttendanceSummaryRow {
             },
         )
     }
+            self.syllabus_url.as_deref(),
     fn clear(conn: &Connection, s: &Scope) -> Result<()> {
         conn.execute(
             &format!("DELETE FROM attendance_summary WHERE enrollment_id IN ({IN_SCOPE})"),

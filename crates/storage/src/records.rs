@@ -68,6 +68,10 @@ pub struct CourseRow {
     /// Google Classroom code (migration 0006).
     #[serde(default)]
     pub gcr_code: Option<String>,
+    /// Syllabus attachment path (`attachment/<id>`), when the portal links one. Omitted from the
+    /// serialized form when absent so rows without a link keep their content hash.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub syllabus_url: Option<String>,
 }
 
 /// Course-wise attendance totals.

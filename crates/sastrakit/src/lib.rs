@@ -56,6 +56,7 @@ pub mod registry;
 mod sync;
 
 pub use attendance::HostelLogRange;
+mod syllabus;
 pub use error::{Error, Result};
 pub use event::{ErrorKind, Event, SyncReport};
 pub use kit::{KitConfig, Sastrakit, DB_FILE, DEFAULT_PARENT_RESOURCES};
@@ -63,6 +64,7 @@ pub use registry::{PortalResource, PublicResource, Registry};
 pub use sync::{SyncOptions, SYNC_PRIORITY};
 
 // ── re-exports: one import root for apps ────────────────────────────────────
+pub use syllabus::SyllabusReport;
 
 /// The storage crate, for APIs not re-exported at the root.
 pub use sastrakit_storage as storage;

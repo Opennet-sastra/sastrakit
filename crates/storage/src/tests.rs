@@ -651,6 +651,14 @@ fn populate_everything(store: &Store, s: StudentId) {
         })
         .unwrap();
     store
+        .upsert_syllabus(&SyllabusPdfRecord {
+            course_code: "CSE307R01".into(),
+            attachment_id: "42".into(),
+            file_name: Some("CSE307R01.pdf".into()),
+            content: b"%PDF-1.4".to_vec(),
+        })
+        .unwrap();
+    store
         .store_credential(s, CredentialKind::StudentPassword, b"hunter2", &XorVault)
         .unwrap();
     store.set_setting(s, "target", "80").unwrap();

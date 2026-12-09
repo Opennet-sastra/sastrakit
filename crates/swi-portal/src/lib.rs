@@ -23,6 +23,7 @@
 //! # Ok(()) }
 //! ```
 
+pub mod attachment;
 mod auth;
 mod client;
 pub mod engine;

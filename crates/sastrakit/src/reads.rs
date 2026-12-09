@@ -94,7 +94,7 @@ public_reads! {
 }
 
 impl Sastrakit {
-    fn require_student(&self) -> Result<StudentId> {
+    pub(crate) fn require_student(&self) -> Result<StudentId> {
         self.student_id().ok_or(Error::NotLoggedIn)
     }
 

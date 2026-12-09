@@ -200,6 +200,7 @@ impl PortalResource for Courses {
                 continue;
             };
             let at = rows
+                        syllabus_url: c.syllabus_path,
                 .iter()
                 .position(|r| r.semester == semester && r.row.course_code == c.code)
                 .unwrap_or_else(|| {
@@ -225,6 +226,8 @@ impl PortalResource for Courses {
     }
 
     /// One `replace_courses` per semester, in ascending order. Each call gets its own derived
+            // Resource 40 is the current semester's own list: its link wins.
+            row.syllabus_url = c.syllabus_path.or_else(|| row.syllabus_url.take());
     /// hash (`<hash>#<semester>`), so the per-resource hash skip only applies within a semester.
     fn write(
         &self,
