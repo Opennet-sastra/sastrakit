@@ -732,6 +732,7 @@ impl Row for CourseRow {
                     faculty_name: r.get(5)?,
                     faculty_code: r.get(6)?,
                     gcr_code: r.get(7)?,
+                    syllabus_url: r.get(8)?,
                 })
             },
         )
@@ -750,6 +751,7 @@ impl Row for CourseRow {
             self.course_title.as_deref(),
             self.credits,
             self.category.as_deref(),
+            self.syllabus_url.as_deref(),
         )?;
         let e = ensure_enrollment(conn, s.sid()?, course, s.semester)?;
         let faculty = match (self.faculty_code.as_deref(), self.faculty_name.as_deref()) {
@@ -776,7 +778,6 @@ impl Row for AttendanceSummaryRow {
     }
     fn load(conn: &Connection, s: &Scope) -> Result<Vec<Self>> {
         query_vec(
-                    syllabus_url: r.get(8)?,
             conn,
             "SELECT c.code, c.title, a.total_hours, a.present_hours, a.absent_hours, a.portal_percentage
              FROM attendance_summary a JOIN enrollments e ON e.id = a.enrollment_id
@@ -795,7 +796,6 @@ impl Row for AttendanceSummaryRow {
             },
         )
     }
-            self.syllabus_url.as_deref(),
     fn clear(conn: &Connection, s: &Scope) -> Result<()> {
         conn.execute(
             &format!("DELETE FROM attendance_summary WHERE enrollment_id IN ({IN_SCOPE})"),
@@ -1019,6 +1019,7 @@ impl Row for GradeRow {
             &self.course_code,
             self.course_title.as_deref(),
             self.credits,
+            None,
             None,
         )?;
         let e = ensure_enrollment(conn, s.sid()?, course, Some(self.semester_no))?;

@@ -140,6 +140,19 @@ impl Sastrakit {
         // are sequential: one request at a time per host.
         let portal_report = self.portal_lane(&portal, account.as_ref()).await;
         report.merge(portal_report);
+        // Syllabus PDFs follow the course list: only after `Courses` was really re-synced (never
+        // on a fresh-skip), and only for course codes that have no stored PDF yet.
+        if report.updated.contains(&Resource::Courses) && account.is_some() {
+            match self.fetch_missing_syllabi(false).await {
+                Ok(s) if !s.downloaded.is_empty() || !s.failed.is_empty() => log::info!(
+                    "syllabi: {} downloaded, {} failed",
+                    s.downloaded.len(),
+                    s.failed.len()
+                ),
+                Ok(_) => {}
+                Err(e) => log::warn!("syllabus sync skipped: {e}"),
+            }
+        }
         let public_report = self.public_lane(&public).await;
         report.merge(public_report);
         self.emit(Event::SyncFinished(report.clone()));
@@ -172,32 +185,6 @@ impl Sastrakit {
                 continue;
             }
             match self
-        // Syllabus PDFs follow the course list: only after `Courses` was really re-synced (never
-        // on a fresh-skip), and only for course codes that have no stored PDF yet.
-        if report.updated.contains(&Resource::Courses) && account.is_some() {
-            match self.fetch_missing_syllabi(false).await {
-                Ok(s) if !s.downloaded.is_empty() || !s.failed.is_empty() => log::info!(
-                    "syllabi: {} downloaded, {} failed",
-                    s.downloaded.len(),
-                    s.failed.len()
-                ),
-                Ok(_) => {}
-                Err(e) => log::warn!("syllabus sync skipped: {e}"),
-            }
-        }
-        let unsupported = report
-            .failed
-            .iter()
-            .filter(|(_, kind)| *kind == ErrorKind::Unsupported)
-            .count();
-        let fields = vec![
-            ("resources", total.to_string()),
-            ("success", report.updated.len().to_string()),
-            ("failed", (report.failed.len() - unsupported).to_string()),
-            ("unsupported", unsupported.to_string()),
-            ("skipped", report.skipped.len().to_string()),
-        ];
-        perf::observe(perf::Cat::Sync, "sync", start, fields);
                 .sync_portal_resource(&entry, resource, student, &mut lane)
                 .await
             {
