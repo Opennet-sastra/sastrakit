@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/domain",
+    "crates/swi-core",
+    "crates/swi-portal",
+    "crates/scraper",
+    "crates/captcha",
+    "crates/storage",
+    "crates/vault",
+    "crates/sastrakit",
+]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.91"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Opennet-sastra/sastrakit"
+keywords = ["sastra", "student-portal", "scraper", "captcha"]
+categories = ["api-bindings", "web-programming::http-client"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+
+[workspace.dependencies]
+domain = { package = "sastrakit-domain", path = "crates/domain" }
+captcha = { package = "sastrakit-captcha", path = "crates/captcha" }
+reqwest = { version = "=0.12.28", default-features = false, features = ["cookies", "gzip", "json", "rustls-tls-webpki-roots"] }
+regex = { version = "=1.13.2" }
+base64 = { version = "=0.22.1" }
+log = "0.4"
+# HTML scraper — aliased to avoid name collision with our `scraper` workspace member
+html_scraper = { package = "scraper", version = "0.22" }
+
+[profile.release]
+opt-level = "z"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

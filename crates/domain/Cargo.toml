@@ -1,0 +1,15 @@
+[package]
+name = "sastrakit-domain"
+description = "Data types, traits and errors shared by the sastrakit crates (no I/O)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]

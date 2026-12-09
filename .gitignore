@@ -1,0 +1,33 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Android & Gradle
+.gradle/
+build/
+*.apk
+*.aab
+local.properties
+.externalNativeBuild/
+.cxx/
+
+# IDE & Editor
+.idea/
+.claude/
+.cursor/
+.vscode/
+.github/skills
+.github/copilot-instructions.md
+*.iml
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+CLAUDE.md
+AGENTS.md
+.gortex/
+
+# Local tool output
+*_output.txt
+
