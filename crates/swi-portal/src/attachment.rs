@@ -1,4 +1,4 @@
-//! Portal attachments (syllabus PDFs): path rules and response validation. Pure functions; the
+//! Portal attachments (syllabus PDFs, the virtual ID card): path rules and response validation. Pure functions; the
 //! request itself goes through [`PortalClient::download_attachment`](crate::PortalClient).
 
 use crate::engine::{self, PageState};
@@ -6,6 +6,11 @@ use swi_core::{Error, HttpResponse, Result};
 
 /// Name used in errors.
 const PAGE: &str = "attachment";
+
+/// The printable virtual ID card (`academy/report/PrintVirtualIDCard.jsp`): a plain GET that
+/// answers with the signed-in student's card as a PDF. Fetched through
+/// [`PortalClient::download_virtual_id_card`](crate::PortalClient::download_virtual_id_card).
+pub const VIRTUAL_ID_CARD_PATH: &str = "academy/report/PrintVirtualIDCard.jsp";
 
 /// Largest file accepted. Syllabus PDFs are a few hundred KiB; this only stops a runaway body.
 pub const MAX_ATTACHMENT_BYTES: usize = 32 * 1024 * 1024;

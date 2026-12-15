@@ -60,8 +60,8 @@ solve captchas another way don't pay for the model.
 
 ```toml
 [dependencies]
-sastrakit = { git = "https://github.com/Opennet-sastra/sastrakit", tag = "v1.0.0", features = ["os-vault"] }
-captcha = { package = "sastrakit-captcha", git = "https://github.com/Opennet-sastra/sastrakit", tag = "v1.0.0" }
+sastrakit = { git = "https://github.com/Opennet-sastra/sastrakit", tag = "v1.0.1", features = ["os-vault"] }
+captcha = { package = "sastrakit-captcha", git = "https://github.com/Opennet-sastra/sastrakit", tag = "v1.0.1" }
 async-trait = "0.1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
 ```

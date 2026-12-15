@@ -49,6 +49,7 @@ mod attendance;
 mod error;
 mod event;
 mod fees;
+mod id_card;
 mod kit;
 mod public;
 mod reads;
@@ -64,6 +65,7 @@ pub use registry::{PortalResource, PublicResource, Registry};
 pub use sync::{SyncOptions, SYNC_PRIORITY};
 
 // ── re-exports: one import root for apps ────────────────────────────────────
+pub use id_card::VirtualIdCard;
 pub use syllabus::SyllabusReport;
 
 /// The storage crate, for APIs not re-exported at the root.

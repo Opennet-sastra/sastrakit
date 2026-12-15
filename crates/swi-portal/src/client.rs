@@ -229,6 +229,20 @@ impl PortalClient {
         attachment::validate(&path, &id, &response)
     }
 
+    /// Download the signed-in student's virtual ID card
+    /// ([`attachment::VIRTUAL_ID_CARD_PATH`]). Read-only GET through the same safety layer as
+    /// every page. Only a real PDF is returned: a dead session is [`Error::SessionExpired`], an
+    /// HTML answer is [`Error::LayoutChanged`].
+    pub async fn download_virtual_id_card(
+        &self,
+        session: &Session,
+    ) -> Result<attachment::Attachment> {
+        let path = attachment::VIRTUAL_ID_CARD_PATH;
+        let mut working = session.clone();
+        let response = self.transport.get(path, &mut working).await?;
+        attachment::validate(path, "virtual-id-card", &response)
+    }
+
     /// GET `path` and return the raw response with its [`PageState`], without parsing. For
     /// capture tools. The denylist and logout guard still apply (as `Err(Configuration)`);
     /// transport-level failures (network, 401/403, 429, 5xx) are the `Err` too.
@@ -437,6 +451,28 @@ mod tests {
         assert_eq!(fake.seen().len(), 0);
         let expired = PortalClient::with_http(Fake::new(vec![ok(404, "")]), fast())
             .download_attachment(&session(), "attachment/1")
+            .await;
+        assert_eq!(expired.unwrap_err(), Error::SessionExpired);
+    }
+
+    #[tokio::test]
+    async fn virtual_id_card_is_a_pdf_from_its_report_page() {
+        let fake = Fake::new(vec![ok(200, "%PDF-1.7 card")]);
+        let client = PortalClient::with_http(fake.clone(), fast());
+        let card = client.download_virtual_id_card(&session()).await.unwrap();
+        assert_eq!(card.content, b"%PDF-1.7 card");
+        assert_eq!(
+            fake.seen(),
+            ["https://webstream.sastra.edu/sastrapwi/academy/report/PrintVirtualIDCard.jsp"]
+        );
+        let html =
+            PortalClient::with_http(Fake::new(vec![ok(200, "<html>no card</html>")]), fast())
+                .download_virtual_id_card(&session())
+                .await
+                .unwrap_err();
+        assert!(matches!(html, Error::LayoutChanged { .. }), "{html:?}");
+        let expired = PortalClient::with_http(Fake::new(vec![ok(404, "")]), fast())
+            .download_virtual_id_card(&session())
             .await;
         assert_eq!(expired.unwrap_err(), Error::SessionExpired);
     }
